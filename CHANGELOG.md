@@ -23,8 +23,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Technology, Pylon (usepylon.com), Render, Roblox, Sentry, Strike,
   SurveyMonkey, The Things Stack, Worldline, Worldpay, Zoho CRM and Zoho Flow.
   Workflows keep working, because each Source Type's value is unchanged.
+- 8 more Source Types are listed: Close (close.com), Dolby OptiView Real-time
+  (Millicast), Employment Hero, Microsoft Teams, Outseta, Paylocity, Samsara and
+  SpotDraft.
 
 ### Fixed
+
+- Okta's secret now goes in the field Hookdeck verifies Okta with. The node sent
+  it as `webhook_secret_key`, which Hookdeck's Okta form briefly used, but
+  Hookdeck reads Okta's Authentication Secret from `api_key`.
 
 - Fiserv, Formstack, Grafana and Vapi now accept a Webhook Secret. The node
   counted their optional settings, such as a custom signature header name, as
