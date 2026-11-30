@@ -225,7 +225,7 @@ export const SOURCE_TYPE_OPTIONS: INodePropertyOptions[] = [
 	{ name: 'DocuSign', value: 'DOCUSIGN' },
 	{ name: 'Dodo Payments', value: 'DODO_PAYMENTS' },
 	{ name: 'Dojah', value: 'DOJAH' },
-	{ name: 'Dolby OptiView Real-time (Millicast)', value: 'MILLICAST' },
+	{ name: 'Dolby OptiView Real-Time (Millicast)', value: 'MILLICAST' },
 	{ name: 'DoorDash Drive', value: 'DOORDASH_DRIVE' },
 	{ name: 'Doppler', value: 'DOPPLER' },
 	{ name: 'Dots', value: 'DOTS' },

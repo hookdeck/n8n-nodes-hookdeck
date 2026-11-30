@@ -23,7 +23,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   Technology, Pylon (usepylon.com), Render, Roblox, Sentry, Strike,
   SurveyMonkey, The Things Stack, Worldline, Worldpay, Zoho CRM and Zoho Flow.
   Workflows keep working, because each Source Type's value is unchanged.
-- 8 more Source Types are listed: Close (close.com), Dolby OptiView Real-time
+- 8 more Source Types are listed: Close (close.com), Dolby OptiView Real-Time
   (Millicast), Employment Hero, Microsoft Teams, Outseta, Paylocity, Samsara and
   SpotDraft.
 

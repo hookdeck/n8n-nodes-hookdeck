@@ -38,6 +38,10 @@ const LABEL_OVERRIDES = {
 	WEBHOOK: 'Webhook (Generic)',
 	// The spec says "X". Alone in a 180-entry dropdown that is unrecognisable.
 	TWITTER: 'X (Twitter)',
+	// The spec says "Real-time", which n8n's scan rejects: option names must be
+	// title case (node-param-display-name-miscased), and the scan ignores inline
+	// eslint-disable comments.
+	MILLICAST: 'Dolby OptiView Real-Time (Millicast)',
 };
 
 /**
