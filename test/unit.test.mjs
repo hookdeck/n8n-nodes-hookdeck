@@ -324,6 +324,14 @@ test('labels come from the spec, including types with a choice of auth schemes',
 	assert.equal(label('SENDGRID_INBOUND'), 'SendGrid Inbound Parse');
 });
 
+test('the retired HOOKDECK_OUTPOST type is not offered', () => {
+	// A hidden duplicate of MANAGED whose token the API never returned. Hookdeck
+	// rejects it now, so offering it would fail at activation.
+	assert.ok(!SOURCE_TYPE_OPTIONS.some((o) => o.value === 'HOOKDECK_OUTPOST'));
+	assert.equal(SOURCE_TYPE_AUTH.HOOKDECK_OUTPOST, undefined);
+	assert.ok(SOURCE_TYPE_OPTIONS.some((o) => o.value === 'MANAGED'));
+});
+
 test('a schema whose name holds a slash still resolves', () => {
 	// Hookdeck names schemas after labels, so "Google Pub/Sub" puts an unescaped
 	// slash in the $ref. Read as a path, it resolved to nothing and Pub/Sub was
@@ -591,6 +599,34 @@ test('the generator fails when a PRIMARY_SECRET_FIELD entry no longer applies', 
 	const unused = generateFrom(specWithAuth('ACME', { properties: { webhook_secret_key: {} } }));
 	assert.notEqual(unused.status, 0);
 	assert.match(unused.stderr, /PRIMARY_SECRET_FIELD has entries no Source type uses: GRAFANA, ONSHAPE/);
+});
+
+test('the generator fails when the spec no longer lists a RETIRED_TYPES entry', () => {
+	// Every earlier check has to pass to reach this one, so the spec carries the
+	// PRIMARY_SECRET_FIELD types with the optional fields those entries exist for.
+	const optionalSecret = { properties: { webhook_secret_key: {}, header_key: {} } };
+	const result = generateFrom({
+		components: {
+			schemas: {
+				Source: {
+					properties: {
+						type: {
+							enum: ['GRAFANA', 'ONSHAPE'],
+							'x-hookdeck-labels': { GRAFANA: 'Grafana', ONSHAPE: 'Onshape' },
+						},
+					},
+				},
+				SourceTypeConfig: {
+					oneOf: ['GRAFANA', 'ONSHAPE'].map((type) => ({
+						'x-docs-type': type,
+						properties: { auth: optionalSecret },
+					})),
+				},
+			},
+		},
+	});
+	assert.notEqual(result.status, 0);
+	assert.match(result.stderr, /RETIRED_TYPES has entries the spec no longer lists: HOOKDECK_OUTPOST/);
 });
 
 test('the generator fails when a required field has no property', () => {
