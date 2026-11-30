@@ -31,15 +31,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The Hookdeck Outpost Source Type. It was a hidden copy of Managed that
   Hookdeck never finished: a source created with it got a token Hookdeck never
-  returned, and Hookdeck now rejects the type. Hookdeck has turned existing
-  Hookdeck Outpost sources into Managed sources, so a workflow that used it
-  should pick Managed instead.
+  returned. Hookdeck is retiring the type, so it will reject new Hookdeck
+  Outpost sources and turn existing ones into Managed sources. A workflow that
+  picked Hookdeck Outpost should pick Managed instead, with Webhook Secret left
+  empty: Hookdeck generates a Managed source's token itself.
 
 ### Fixed
 
 - Okta's secret now goes in the field Hookdeck verifies Okta with. The node sent
   it as `webhook_secret_key`, which Hookdeck's Okta form briefly used, but
-  Hookdeck reads Okta's Authentication Secret from `api_key`.
+  Hookdeck requires Okta's Authentication Secret in `api_key`, so it dropped the
+  secret and refused the source when the workflow was published.
 
 - Fiserv, Formstack, Grafana and Vapi now accept a Webhook Secret. The node
   counted their optional settings, such as a custom signature header name, as
