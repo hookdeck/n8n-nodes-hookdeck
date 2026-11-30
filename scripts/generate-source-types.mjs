@@ -36,11 +36,20 @@ const DEFAULT_SPEC = 'https://api.hookdeck.com/2025-07-01/openapi';
 const LABEL_OVERRIDES = {
 	// The spec says "Webhook"; the dropdown needs to say it is the generic type.
 	WEBHOOK: 'Webhook (Generic)',
-	// The spec labels this "Managed", which collides with the MANAGED type.
-	HOOKDECK_OUTPOST: 'Hookdeck Outpost',
 	// The spec says "X". Alone in a 180-entry dropdown that is unrecognisable.
 	TWITTER: 'X (Twitter)',
 };
+
+/**
+ * Types the spec still lists that the node must not offer.
+ *
+ * HOOKDECK_OUTPOST was a hidden duplicate of MANAGED, labelled "Managed" like it,
+ * that Hookdeck never finished. A source created with it got a token the API
+ * never returned, and Hookdeck has retired the type (hookdeck/core#6587), so the
+ * API now rejects it. Once the spec stops listing a type here the generator
+ * fails, so the entry is removed rather than left to sit unused.
+ */
+const RETIRED_TYPES = new Set(['HOOKDECK_OUTPOST']);
 
 /**
  * Types Hookdeck verifies with signing keys it fetches itself, once the source is
@@ -365,11 +374,13 @@ const specLocation = specIndex === -1 ? DEFAULT_SPEC : args[specIndex + 1];
 
 const spec = await loadSpec(specLocation);
 const schemas = spec.components?.schemas ?? {};
-const types = schemas.Source?.properties?.type?.enum;
+const specTypes = schemas.Source?.properties?.type?.enum;
 
-if (!Array.isArray(types) || types.length === 0) {
+if (!Array.isArray(specTypes) || specTypes.length === 0) {
 	throw new Error('Source.properties.type.enum is missing from the spec — has the schema moved?');
 }
+
+const types = specTypes.filter((type) => !RETIRED_TYPES.has(type));
 
 // Each type's label, keyed by type, published beside the enum on Source.type.
 const labels = schemas.Source?.properties?.type?.['x-hookdeck-labels'];
@@ -383,9 +394,8 @@ const options = types
 	// Sorted by display name, which is the order the dropdown shows.
 	.sort((a, b) => a.name.localeCompare(b.name));
 
-// Two types with one label are two entries the dropdown can't tell apart. The
-// spec labels HOOKDECK_OUTPOST "Managed", the same as MANAGED, which is why it is
-// in LABEL_OVERRIDES; this catches the next one.
+// Two types with one label are two entries the dropdown can't tell apart. Give
+// one of them a LABEL_OVERRIDES entry.
 const typesByLabel = new Map();
 for (const { name, value } of options) {
 	typesByLabel.set(name, [...(typesByLabel.get(name) ?? []), value]);
@@ -416,6 +426,17 @@ if (unusedPrimarySecretFields.length > 0) {
 		`PRIMARY_SECRET_FIELD has entries no Source type uses: ${unusedPrimarySecretFields.join(
 			', ',
 		)}. Check how Hookdeck verifies them now and update the list.`,
+	);
+}
+
+// Last of the checks, so a hand-written test spec without the retired types
+// still reaches the errors it is written for.
+const goneRetiredTypes = [...RETIRED_TYPES].filter((type) => !specTypes.includes(type));
+if (goneRetiredTypes.length > 0) {
+	throw new Error(
+		`RETIRED_TYPES has entries the spec no longer lists: ${goneRetiredTypes.join(
+			', ',
+		)}. Hookdeck has removed them, so delete them from the list.`,
 	);
 }
 

@@ -324,6 +324,14 @@ test('labels come from the spec, including types with a choice of auth schemes',
 	assert.equal(label('SENDGRID_INBOUND'), 'SendGrid Inbound Parse');
 });
 
+test('the retired HOOKDECK_OUTPOST type is not offered', () => {
+	// A hidden duplicate of MANAGED whose token the API never returned. Hookdeck
+	// rejects it now, so offering it would fail at activation.
+	assert.ok(!SOURCE_TYPE_OPTIONS.some((o) => o.value === 'HOOKDECK_OUTPOST'));
+	assert.equal(SOURCE_TYPE_AUTH.HOOKDECK_OUTPOST, undefined);
+	assert.ok(SOURCE_TYPE_OPTIONS.some((o) => o.value === 'MANAGED'));
+});
+
 test('a schema whose name holds a slash still resolves', () => {
 	// Hookdeck names schemas after labels, so "Google Pub/Sub" puts an unescaped
 	// slash in the $ref. Read as a path, it resolved to nothing and Pub/Sub was

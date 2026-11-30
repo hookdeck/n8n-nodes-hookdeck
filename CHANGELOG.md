@@ -27,6 +27,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   (Millicast), Employment Hero, Microsoft Teams, Outseta, Paylocity, Samsara and
   SpotDraft.
 
+### Removed
+
+- The Hookdeck Outpost Source Type. It was a hidden copy of Managed that
+  Hookdeck never finished: a source created with it got a token Hookdeck never
+  returned, and Hookdeck now rejects the type. Hookdeck has turned existing
+  Hookdeck Outpost sources into Managed sources, so a workflow that used it
+  should pick Managed instead.
+
 ### Fixed
 
 - Okta's secret now goes in the field Hookdeck verifies Okta with. The node sent
